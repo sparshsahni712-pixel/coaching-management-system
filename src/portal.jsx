@@ -1012,10 +1012,10 @@ const unassignBatchFromTeacher = async (teacherId, batchId) => {
   <p className="muted">Teacher ko login invitation email bheja jayega.</p>
 </>}
         {dialog === "parents" && <>
-          <Input label="Full name" value={form.full_name || ""} onChange={(e)=>setForm({...form,full_name:e.target.value})}/>
-          <Input label="Email (login invitation is sent here)" type="email" value={form.email || ""} onChange={(e)=>setForm({...form,email:e.target.value})}/>
-          <p className="muted">After adding the parent, use “Link student” to connect them to their child.</p>
-        </>}
+  <Input label="Full name" value={form.full_name || ""} onChange={(e)=>setForm({...form,full_name:e.target.value})}/>
+  <Input label="Email (login invitation is sent here)" type="email" value={form.email || ""} onChange={(e)=>setForm({...form,email:e.target.value})}/>
+  <p className="muted">After adding the parent, use “Link student” to connect them to their child.</p>
+</>}
         {dialog === "link" && <>
           <p>Parent: <b>{edit?.full_name}</b></p>
           <label className="field">Student<select value={form.student_id || ""} onChange={(e)=>setForm({...form,student_id:e.target.value})}><option value="">Choose student</option>{students.map((s)=><option key={s.id} value={s.id}>{s.profiles?.full_name || s.admission_number || s.id}</option>)}</select></label>
