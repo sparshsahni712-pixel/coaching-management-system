@@ -1012,9 +1012,39 @@ const unassignBatchFromTeacher = async (teacherId, batchId) => {
   <p className="muted">Teacher ko login invitation email bheja jayega.</p>
 </>}
         {dialog === "parents" && <>
-  <Input label="Full name" value={form.full_name || ""} onChange={(e)=>setForm({...form,full_name:e.target.value})}/>
-  <Input label="Email (login invitation is sent here)" type="email" value={form.email || ""} onChange={(e)=>setForm({...form,email:e.target.value})}/>
-  <p className="muted">After adding the parent, use “Link student” to connect them to their child.</p>
+  <Input
+    label="Parent full name"
+    value={form.full_name || ""}
+    onChange={(e) =>
+      setForm({ ...form, full_name: e.target.value })
+    }
+  />
+
+  <Input
+    label="WhatsApp number (with country code)"
+    type="tel"
+    placeholder="+919876543210"
+    value={form.whatsapp_number || ""}
+    onChange={(e) =>
+      setForm({ ...form, whatsapp_number: e.target.value })
+    }
+  />
+
+  <label className="field">
+    <input
+      type="checkbox"
+      checked={form.whatsapp_opt_in === true}
+      onChange={(e) =>
+        setForm({ ...form, whatsapp_opt_in: e.target.checked })
+      }
+    />
+    Parent has agreed to receive attendance and exam-result updates on WhatsApp.
+  </label>
+
+  <p className="muted">
+    After adding the parent, use "Link student" to connect them to their child.
+    WhatsApp updates will only be enabled after the official WhatsApp service is configured.
+  </p>
 </>}
         {dialog === "link" && <>
           <p>Parent: <b>{edit?.full_name}</b></p>
