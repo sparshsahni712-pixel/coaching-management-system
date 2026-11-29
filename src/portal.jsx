@@ -925,7 +925,8 @@ const unassignBatchFromTeacher = async (teacherId, batchId) => {
       <button className="btn alt" onClick={() => remove("users", pr.id, "Delete this parent contact and its child links? This cannot be undone.")}>Delete</button>
     </td>
   </tr>
-))}
+))} 
+            </tbody></table></div>
       {!records.parents.length && <p className="muted">No parents yet. Add a parent, then link them to their child.</p>}
     </Panel>}
 
