@@ -904,9 +904,8 @@ const unassignBatchFromTeacher = async (teacherId, batchId) => {
     </Panel>}
     
     {section === "parents" && admin && <Panel title="Parents" action={<button className="btn" onClick={()=>startNew("parents")}>Add parent</button>}>
-      <div className="table-wrap"><table><thead><tr><th>Name</th><th>Children</th><th>Actions</th></tr></thead><tbody>
-        {records.parents.map((pr)=><tr key={pr.id}><td>{pr.full_name}</td><td>{pr.student_ids.length ? pr.student_ids.map((sid)=><span key={sid} style={{ display: "inline-block", marginRight: 8 }}>{studentName(sid)} <button className="btn alt" style={{ padding: "2px 8px" }} onClick={()=>unlink(pr.id, sid)}>✕</button></span>) : "—"}</td><td><button className="btn alt" onClick={()=>startNew("link",pr)}>Link student</button> <button className="btn alt" onClick={()=>remove("users", pr.id, "Delete this parent and their login? This cannot be undone.")}>Delete</button></td></tr>)}
-      </tbody></table></div>
+      <div className="table-wrap"><table><thead><tr><th>Name</th><th>WhatsApp Number</th><th>WhatsApp Consent</th><th>Children</th><th>Actions</th></tr></thead><tbody>
+          <div className="table-wrap"><table><thead><tr><th>Name</th><th>WhatsApp Number</th><th>WhatsApp Consent</th><th>Children</th><th>Actions</th></tr></thead><tbody>  </tbody></table></div>
       {!records.parents.length && <p className="muted">No parents yet. Add a parent, then link them to their child.</p>}
     </Panel>}
 
