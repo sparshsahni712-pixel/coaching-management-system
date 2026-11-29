@@ -862,9 +862,10 @@ async function listPayments(env, admin, feeId) {
 async function listParents(env, admin) {
   const parents = await restGet(
     env,
-    `/rest/v1/profiles?institute_id=eq.${admin.institute_id}&role=eq.parent&select=id,full_name&order=full_name.asc`,
+    `/rest/v1/profiles?institute_id=eq.${admin.institute_id}&role=eq.parent&select=id,full_name,whatsapp_number,whatsapp_opt_in&order=full_name.asc`,
     "parents"
   );
+
   if (!parents.length) return [];
 
   const links = await restGet(
@@ -876,7 +877,11 @@ async function listParents(env, admin) {
   return parents.map(x => ({
     id: x.id,
     full_name: x.full_name,
-    student_ids: links.filter(l => l.parent_profile_id === x.id).map(l => l.student_id)
+    whatsapp_number: x.whatsapp_number,
+    whatsapp_opt_in: x.whatsapp_opt_in,
+    student_ids: links
+      .filter(l => l.parent_profile_id === x.id)
+      .map(l => l.student_id)
   }));
 }
 async function listTeachers(env, admin) {
