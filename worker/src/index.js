@@ -147,17 +147,70 @@ async function findUserByEmail(env, email) {
   }
 
   return null;
-}
+
 async function createProfile(env, admin, body) {
   const name = String(body.full_name || "").trim();
-  const email = String(body.email || "").trim().toLowerCase();
   const role = body.role;
 
-  if (!ROLES.has(role)) throw new HttpError(400, "Invalid role");
-  if (role === "admin") throw new HttpError(400, "Admin profiles cannot be created here");
+  if (!ROLES.has(role)) {
+    throw new HttpError(400, "Invalid role");
+  }
+
+  if (role === "admin") {
+    throw new HttpError(400, "Admin profiles cannot be created here");
+  }
+
   if (name.length < 2 || name.length > 100) {
     throw new HttpError(400, "Full name must be 2-100 characters");
   }
+
+  // Parent contact-only profile: no email or login invitation
+  if (role === "parent") {
+    const whatsapp = String(body.whatsapp_number || "").trim();
+    const optIn = body.whatsapp_opt_in === true;
+
+    if (!/^\+[1-9][0-9]{7,14}$/.test(whatsapp)) {
+      throw new HttpError(
+        400,
+        "Enter a valid WhatsApp number with country code, e.g. +919876543210"
+      );
+    }
+
+    const profileId = crypto.randomUUID();
+
+    const profile = await sb(env, "/rest/v1/profiles", {
+      method: "POST",
+      service: true,
+      prefer: "return=minimal",
+      body: {
+        id: profileId,
+        institute_id: admin.institute_id,
+        full_name: name,
+        role: "parent",
+        whatsapp_number: whatsapp,
+        whatsapp_opt_in: optIn
+      }
+    });
+
+    if (!profile.ok) {
+      throw new HttpError(
+        500,
+        "Could not create parent contact: " + JSON.stringify(profile.json)
+      );
+    }
+
+    return {
+      id: profileId,
+      role: "parent",
+      whatsapp_number: whatsapp,
+      whatsapp_opt_in: optIn,
+      login_enabled: false
+    };
+  }
+
+  // Existing email invitation flow for students and teachers
+  const email = String(body.email || "").trim().toLowerCase();
+
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) {
     throw new HttpError(400, "Invalid email");
   }
@@ -189,10 +242,13 @@ async function createProfile(env, admin, body) {
       { service: true }
     );
 
-    if (!existing.ok) throw new HttpError(500, "Could not verify existing profiles");
+    if (!existing.ok) {
+      throw new HttpError(500, "Could not verify existing profiles");
+    }
 
     if (existing.json?.length) {
       const ids = existing.json.map(x => x.profile_id).join(",");
+
       const profiles = await sb(
         env,
         `/rest/v1/profiles?id=in.(${ids})&select=institute_id`,
@@ -234,6 +290,63 @@ async function createProfile(env, admin, body) {
       role
     }
   });
+
+  if (!profile.ok) {
+    throw new HttpError(500, "Could not create profile");
+  }
+
+  const mapping = await sb(env, "/rest/v1/user_profile_links", {
+    method: "POST",
+    service: true,
+    prefer: "return=minimal",
+    body: { auth_user_id: user.id, profile_id: profileId }
+  });
+
+  if (!mapping.ok) {
+    await sb(env, `/rest/v1/profiles?id=eq.${profileId}`, {
+      method: "DELETE",
+      service: true
+    });
+
+    throw new HttpError(500, "Could not link profile to account");
+  }
+
+  if (role === "student") {
+    const student = await sb(env, "/rest/v1/students", {
+      method: "POST",
+      service: true,
+      prefer: "return=minimal",
+      body: {
+        profile_id: profileId,
+        institute_id: admin.institute_id,
+        batch_id: batchId,
+        admission_number: body.admission_number
+          ? String(body.admission_number).trim().slice(0, 50)
+          : null
+      }
+    });
+
+    if (!student.ok) {
+      await sb(env, `/rest/v1/user_profile_links?profile_id=eq.${profileId}`, {
+        method: "DELETE",
+        service: true
+      });
+
+      await sb(env, `/rest/v1/profiles?id=eq.${profileId}`, {
+        method: "DELETE",
+        service: true
+      });
+
+      throw new HttpError(
+        500,
+        "Could not create student record: " + JSON.stringify(student.json)
+      );
+    }
+  }
+
+  return { id: profileId, auth_user_id: user.id, role };
+}
+  
 
   if (!profile.ok) throw new HttpError(500, "Could not create profile");
 
