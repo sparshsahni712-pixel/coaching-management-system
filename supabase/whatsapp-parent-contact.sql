@@ -4,6 +4,10 @@ ALTER TABLE public.profiles
 ADD COLUMN IF NOT EXISTS whatsapp_number TEXT,
 ADD COLUMN IF NOT EXISTS whatsapp_opt_in BOOLEAN NOT NULL DEFAULT FALSE;
 
+-- Make this migration safe to run again
+ALTER TABLE public.profiles
+DROP CONSTRAINT IF EXISTS profiles_whatsapp_number_format_check;
+
 ALTER TABLE public.profiles
 ADD CONSTRAINT profiles_whatsapp_number_format_check
 CHECK (
