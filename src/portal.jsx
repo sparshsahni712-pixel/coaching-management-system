@@ -428,15 +428,44 @@ useEffect(() => {
     setBusy(true); setError(""); setNotice("");
     try {
        if (dialog === "students" || dialog === "parents" || dialog === "teachers") {
+  const role =
+    dialog === "students"
+      ? "student"
+      : dialog === "teachers"
+        ? "teacher"
+        : "parent";
+
   const body = {
-    role: dialog === "students" ? "student" : dialog === "teachers" ? "teacher" : "parent",
-    full_name: form.full_name,
-    email: form.email
+    role,
+    full_name: form.full_name
   };
-  if (dialog === "students") { body.batch_id = form.batch_id || null; body.admission_number = form.admission_number || ""; }
-  await request("/api/users", token, { method: "POST", body: JSON.stringify(body) });
+
+  if (dialog === "parents") {
+    body.whatsapp_number = form.whatsapp_number;
+    body.whatsapp_opt_in = form.whatsapp_opt_in === true;
+  } else {
+    body.email = form.email;
+  }
+
+  if (dialog === "students") {
+    body.batch_id = form.batch_id || null;
+    body.admission_number = form.admission_number || "";
+  }
+
+  await request("/api/users", token, {
+    method: "POST",
+    body: JSON.stringify(body)
+  });
+
   closeDialog();
-  setNotice(`${dialog === "students" ? "Student" : dialog === "teachers" ? "Teacher" : "Parent"} added. Invitation email sent to ${body.email} (if the account is new).`);
+
+  if (dialog === "parents") {
+    setNotice("Parent contact added. Now link the parent to their child.");
+  } else {
+    setNotice(
+      `${dialog === "students" ? "Student" : "Teacher"} added. Invitation email sent if the account is new.`
+    );
+  }
       } else if (dialog === "link") {
         await request("/api/parent-links", token, { method: "POST", body: JSON.stringify({ parent_profile_id: form.parent_profile_id, student_id: form.student_id }) });
         closeDialog(); setNotice("Student linked to parent.");
