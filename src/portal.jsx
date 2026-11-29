@@ -413,7 +413,7 @@ useEffect(() => {
         : type === "teachers"
           ? { full_name: "", email: "" }
           : type === "parents"
-            ? { full_name: "", email: "" }
+            ? { full_name: "", whatsapp_number: "", whatsapp_opt_in: false }
             : type === "link"
               ? { parent_profile_id: item?.id || "", student_id: "" }
               : type === "results"
