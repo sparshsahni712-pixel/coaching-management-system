@@ -1,5 +1,6 @@
 import React,{useState} from "react";
 import {createRoot} from "react-dom/client";
+import "./pwa.js";
 import "./styles.css";
 import {html} from "./ui";
 import {AuthProvider,AuthScreen,Dash,NotLinked,Recovery,useAuth} from "./portal";
